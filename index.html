@@ -380,14 +380,15 @@
         if (qty > 0) {
           const subtotal = qty * item.price;
           total += subtotal;
-          lines.push(`• ${item.name} (${item.unit}) x ${qty} = ₹${subtotal}`);
+          lines.push("• " + item.name + " (" + item.unit + ") x " + qty + " = ₹" + subtotal);
         }
       });
 
-      lines.push("", `*Total Amount: ₹${total}*`, "", "Delivery Address: ");
+      lines.push("", "*Total Amount: ₹" + total + "*", "", "Delivery Address: ");
       const message = encodeURIComponent(lines.join("\n"));
-      window.open("https://whatsapp.com" + message, "_blank");
+      window.location.href = "https://whatsapp.com" + message;
     }
+
 
     renderMenu();
   </script>
