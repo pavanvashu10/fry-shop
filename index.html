@@ -26,7 +26,7 @@
     body {
       background-color: var(--bg);
       color: var(--text);
-      padding-bottom: 90px;
+      padding-bottom: 95px;
     }
 
     header {
@@ -171,6 +171,65 @@
       text-align: center;
     }
 
+    .address-box {
+      background: #ffffff;
+      border: 1px solid #f3e8df;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 28px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .address-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .address-header h3 {
+      font-size: 1.1rem;
+      color: #111827;
+    }
+
+    .gps-btn {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .gps-btn:active {
+      background: #dbeafe;
+    }
+
+    .address-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    .address-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .gps-status {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
     .cart-bar {
       position: fixed;
       bottom: 0;
@@ -219,7 +278,7 @@
       text-align: center;
       color: var(--muted);
       font-size: 0.85rem;
-      margin-top: 36px;
+      margin-top: 28px;
       padding: 0 16px;
     }
   </style>
@@ -243,6 +302,21 @@
     <h2 class="section-title">Chicken Fry Specials</h2>
     <div class="grid" id="chicken-menu"></div>
 
+    <section class="address-box">
+      <div class="address-header">
+        <h3>Delivery Address</h3>
+        <button type="button" class="gps-btn" id="gps-btn" onclick="detectLocation()">
+          📍 Use My Current Location
+        </button>
+      </div>
+      <textarea
+        id="delivery-address"
+        class="address-input"
+        placeholder="Tap 'Use My Current Location' or enter your House/Flat No., Street, Landmark..."
+      ></textarea>
+      <div class="gps-status" id="gps-status"></div>
+    </section>
+
     <footer>
       <p><strong>Timings:</strong> 5:00 PM – 10:30 PM | <strong>Delivery Areas:</strong> Local Areas in Hyderabad</p>
       <p style="margin-top:6px;">Order directly via WhatsApp for quick hot delivery.</p>
@@ -260,59 +334,19 @@
 
   <script>
     const WHATSAPP_NUMBER = "919701784868";
+    const slash = String.fromCharCode(47);
 
     const menuItems = [
-      {
-        id: "fish-fry",
-        category: "fish",
-        name: "Fish Fry",
-        unit: "1 Piece",
-        price: 40,
-        image: "fish-fry.jpg"
-      },
-      {
-        id: "fish-head",
-        category: "fish",
-        name: "Fish Head Fry",
-        unit: "1 Piece",
-        price: 45,
-        image: "fish-head.jpg"
-      },
-      {
-        id: "chicken-bone",
-        category: "chicken",
-        name: "Chicken Fry (With Bone)",
-        unit: "250 gms",
-        price: 120,
-        image: "chicken-bone.jpg"
-      },
-      {
-        id: "chicken-boneless",
-        category: "chicken",
-        name: "Chicken Fry (Boneless)",
-        unit: "250 gms",
-        price: 150,
-        image: "chicken-boneless.jpg"
-      },
-      {
-        id: "chicken-wings",
-        category: "chicken",
-        name: "Chicken Wings Fry",
-        unit: "1 Piece",
-        price: 40,
-        image: "chicken-wings.jpg"
-      },
-      {
-        id: "chicken-leg",
-        category: "chicken",
-        name: "Chicken Leg Fry",
-        unit: "1 Piece",
-        price: 50,
-        image: "chicken-leg.jpg"
-      }
+      { id: "fish-fry", category: "fish", name: "Fish Fry", unit: "1 Piece", price: 40, image: "fish-fry.jpg" },
+      { id: "fish-head", category: "fish", name: "Fish Head Fry", unit: "1 Piece", price: 45, image: "fish-head.jpg" },
+      { id: "chicken-bone", category: "chicken", name: "Chicken Fry (With Bone)", unit: "250 gms", price: 120, image: "chicken-bone.jpg" },
+      { id: "chicken-boneless", category: "chicken", name: "Chicken Fry (Boneless)", unit: "250 gms", price: 150, image: "chicken-boneless.jpg" },
+      { id: "chicken-wings", category: "chicken", name: "Chicken Wings Fry", unit: "1 Piece", price: 40, image: "chicken-wings.jpg" },
+      { id: "chicken-leg", category: "chicken", name: "Chicken Leg Fry", unit: "1 Piece", price: 50, image: "chicken-leg.jpg" }
     ];
 
     const cart = {};
+    let googleMapsLink = "";
 
     function renderMenu() {
       const fishContainer = document.getElementById("fish-menu");
@@ -321,26 +355,25 @@
       menuItems.forEach(item => {
         const card = document.createElement("div");
         card.className = "card";
-        card.innerHTML = `
-          <img src="${item.image}" alt="${item.name}" onerror="this.src='https://placehold.co{encodeURIComponent(item.name)}'">
-          <div class="card-body">
-            <div>
-              <div class="item-header">
-                <span class="item-name">${item.name}</span>
-                <span class="item-price">₹${item.price}</span>
-              </div>
-              <div class="item-unit">${item.unit}</div>
-            </div>
-            <div class="controls">
-              <span style="font-size:0.85rem;color:#4b5563;">Quantity</span>
-              <div class="qty-box">
-                <button class="qty-btn" onclick="updateQty('${item.id}', -1)">−</button>
-                <span class="qty-val" id="qty-${item.id}">0</span>
-                <button class="qty-btn" onclick="updateQty('${item.id}', 1)">+</button>
-              </div>
-            </div>
-          </div>
-        `;
+        card.innerHTML =
+          '<img src="' + item.image + '" alt="' + item.name + '" onerror="this.src=\'https:' + slash + slash + 'placehold.co' + slash + '600x400' + slash + 'd9381e' + slash + 'ffffff?text=' + encodeURIComponent(item.name) + '\'">' +
+          '<div class="card-body">' +
+            '<div>' +
+              '<div class="item-header">' +
+                '<span class="item-name">' + item.name + '</span>' +
+                '<span class="item-price">₹' + item.price + '</span>' +
+              '</div>' +
+              '<div class="item-unit">' + item.unit + '</div>' +
+            '</div>' +
+            '<div class="controls">' +
+              '<span style="font-size:0.85rem;color:#4b5563;">Quantity</span>' +
+              '<div class="qty-box">' +
+                '<button class="qty-btn" onclick="updateQty(\'' + item.id + '\', -1)">−</button>' +
+                '<span class="qty-val" id="qty-' + item.id + '">0</span>' +
+                '<button class="qty-btn" onclick="updateQty(\'' + item.id + '\', 1)">+</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
 
         if (item.category === "fish") {
           fishContainer.appendChild(card);
@@ -352,47 +385,9 @@
 
     function updateQty(id, change) {
       cart[id] = Math.max(0, (cart[id] || 0) + change);
-      document.getElementById(`qty-${id}`).textContent = cart[id];
+      document.getElementById("qty-" + id).textContent = cart[id];
       updateCartBar();
     }
 
     function updateCartBar() {
       let totalItems = 0;
-      let totalPrice = 0;
-
-      menuItems.forEach(item => {
-        const qty = cart[item.id] || 0;
-        totalItems += qty;
-        totalPrice += qty * item.price;
-      });
-
-      document.getElementById("total-items").textContent = `${totalItems} item${totalItems === 1 ? "" : "s"}`;
-      document.getElementById("total-price").textContent = `₹${totalPrice}`;
-      document.getElementById("order-btn").disabled = totalItems === 0;
-    }
-
-        function sendWhatsAppOrder() {
-      let lines = ["Hello! I would like to place an order:", ""];
-      let total = 0;
-
-      menuItems.forEach(item => {
-        const qty = cart[item.id] || 0;
-        if (qty > 0) {
-          const subtotal = qty * item.price;
-          total += subtotal;
-          lines.push("• " + item.name + " (" + item.unit + ") x " + qty + " = ₹" + subtotal);
-        }
-      });
-
-      lines.push("", "*Total Amount: ₹" + total + "*", "", "Delivery Address: ");
-      const message = encodeURIComponent(lines.join("\n"));
-      const slash = String.fromCharCode(47);
-      window.location.href = "https:" + slash + slash + "wa.me" + slash + "919701784868?text=" + message;
-
-    }
-
-
-    renderMenu();
-  </script>
-</body>
-</html>
