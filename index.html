@@ -386,8 +386,9 @@
 
       lines.push("", "*Total Amount: ₹" + total + "*", "", "Delivery Address: ");
       const message = encodeURIComponent(lines.join("\n"));
-      const baseUrl = "https://whatsapp.com";
-      window.location.href = baseUrl + "?phone=919701784868&text=" + message;
+      const slash = String.fromCharCode(47);
+      window.location.href = "https:" + slash + slash + "wa.me" + slash + "919701784868?text=" + message;
+
     }
 
 
