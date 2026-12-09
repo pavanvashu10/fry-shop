@@ -386,7 +386,7 @@
 
       lines.push("", `*Total Amount: ₹${total}*`, "", "Delivery Address: ");
       const message = encodeURIComponent(lines.join("\n"));
-      window.open(`https://wa.me{WHATSAPP_NUMBER}?text=${message}`, "_blank");
+      window.open("https://whatsapp.com" + message, "_blank");
     }
 
     renderMenu();
