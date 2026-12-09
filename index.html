@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crispy Fry House | Fresh Fish & Chicken Fry</title>
+  <style>
+    :root {
+      --primary: #d9381e;
+      --primary-dark: #b22812;
+      --accent: #f59e0b;
+      --bg: #fffaf5;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --whatsapp: #25d366;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), #991b1b);
+      color: #fff;
+      text-align: center;
+      padding: 28px 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      opacity: 0.92;
+    }
+
+    .badge-bar {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      font-size: 0.82rem;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .section-title {
+      font-size: 1.3rem;
+      margin: 24px 0 14px;
+      padding-left: 10px;
+      border-left: 4px solid var(--primary);
+      color: #111827;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #f3e8df;
+    }
+
+    .card img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      background-color: #f3f4f6;
+    }
+
+    .card-body {
+      padding: 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .item-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .item-unit {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .item-price {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px dashed #e5e7eb;
+    }
+
+    .qty-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 6px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .qty-btn:active {
+      background: var(--primary-dark);
+    }
+
+    .qty-val {
+      font-weight: 700;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .cart-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #111827;
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.2);
+      z-index: 100;
+    }
+
+    .cart-info {
+      font-size: 0.95rem;
+    }
+
+    .cart-info strong {
+      font-size: 1.15rem;
+      color: var(--accent);
+    }
+
+    .whatsapp-btn {
+      background: var(--whatsapp);
+      color: #064e3b;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .whatsapp-btn:disabled {
+      background: #4b5563;
+      color: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 36px;
+      padding: 0 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Crispy Fry House</h1>
+    <p>Hot, Spicy & Freshly Fried Fish and Chicken</p>
+    <div class="badge-bar">
+      <span class="badge">Freshly Fried on Order</span>
+      <span class="badge">UPI & Cash Accepted</span>
+      <span class="badge">Evening & Dinner Delivery</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <h2 class="section-title">Fish Fry Specials</h2>
+    <div class="grid" id="fish-menu"></div>
+
+    <h2 class="section-title">Chicken Fry Specials</h2>
+    <div class="grid" id="chicken-menu"></div>
+
+    <footer>
+      <p><strong>Timings:</strong> 5:00 PM – 10:30 PM | <strong>Delivery Areas:</strong> Local Areas in Hyderabad</p>
+      <p style="margin-top:6px;">Order directly via WhatsApp for quick hot delivery.</p>
+    </footer>
+  </main>
+
+  <div class="cart-bar">
+    <div class="cart-info">
+      <span id="total-items">0 items</span> | Total: <strong id="total-price">₹0</strong>
+    </div>
+    <button class="whatsapp-btn" id="order-btn" onclick="sendWhatsAppOrder()" disabled>
+      Order on WhatsApp
+    </button>
+  </div>
+
+  <script>
+    // REPLACE WITH YOUR 10-DIGIT WHATSAPP NUMBER (KEEP 91 PREFIX)
+    const WHATSAPP_NUMBER = "919701784868";
+
+    const menuItems = [
+      {
+        id: "fish-fry",
+        category: "fish",
+        name: "Fish Fry",
+        unit: "1 Piece",
+        price: 40,
+        image: "fish-fry.jpg"
+      },
+      {
+        id: "fish-head",
+        category: "fish",
+        name: "Fish Head Fry",
+        unit: "1 Piece",
+        price: 45,
+        image: "fish-head.jpg"
+      },
+      {
+        id: "chicken-bone",
+        category: "chicken",
+        name: "Chicken Fry (With Bone)",
+        unit: "250 gms",
+        price: 120,
+        image: "chicken-bone.jpg"
+      },
+      {
+        id: "chicken-boneless",
+        category: "chicken",
+        name: "Chicken Fry (Boneless)",
+        unit: "250 gms",
+        price: 150,
+        image: "chicken-boneless.jpg"
+      },
+      {
+        id: "chicken-wings",
+        category: "chicken",
+        name: "Chicken Wings Fry",
+        unit: "1 Piece",
+        price: 40,
+        image: "chicken-wings.jpg"
+      },
+      {
+        id: "chicken-leg",
+        category: "chicken",
+        name: "Chicken Leg Fry",
+        unit: "1 Piece",
+        price: 50,
+        image: "chicken-leg.jpg"
+      }
+    ];
+
+    const cart = {};
+
+    function renderMenu() {
+      const fishContainer = document.getElementById("fish-menu");
+      const chickenContainer = document.getElementById("chicken-menu");
+
+      menuItems.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <img src="${item.image}" alt="${item.name}" onerror="this.src='https://placehold.co{encodeURIComponent(item.name)}'">
+          <div class="card-body">
+            <div>
+              <div class="item-header">
+                <span class="item-name">${item.name}</span>
+                <span class="item-price">₹${item.price}</span>
+              </div>
+              <div class="item-unit">${item.unit}</div>
+            </div>
+            <div class="controls">
+              <span style="font-size:0.85rem;color:#4b5563;">Quantity</span>
+              <div class="qty-box">
+                <button class="qty-btn" onclick="updateQty('${item.id}', -1)">−</button>
+                <span class="qty-val" id="qty-${item.id}">0</span>
+                <button class="qty-btn" onclick="updateQty('${item.id}', 1)">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        if (item.category === "fish") {
+          fishContainer.appendChild(card);
+        } else {
+          chickenContainer.appendChild(card);
+        }
+      });
+    }
+
+    function updateQty(id, change) {
+      cart[id] = Math.max(0, (cart[id] || 0) + change);
+      document.getElementById(`qty-${id}`).textContent = cart[id];
+      updateCartBar();
+    }
+
+    function updateCartBar() {
+      let totalItems = 0;
+      let totalPrice = 0;
+
+      menuItems.forEach(item => {
+        const qty = cart[item.id] || 0;
+        totalItems += qty;
+        totalPrice += qty * item.price;
+      });
+
+      document.getElementById("total-items").textContent = `${totalItems} item${totalItems === 1 ? "" : "s"}`;
+      document.getElementById("total-price").textContent = `₹${totalPrice}`;
+      document.getElementById("order-btn").disabled = totalItems === 0;
+    }
+
+    function sendWhatsAppOrder() {
+      let lines = ["Hello! I would like to place an order:", ""];
+      let total = 0;
+
+      menuItems.forEach(item => {
+        const qty = cart[item.id] || 0;
+        if (qty > 0) {
+          const subtotal = qty * item.price;
+          total += subtotal;
+          lines.push(`• ${item.name} (${item.unit}) x ${qty} = ₹${subtotal}`);
+        }
+      });
+
+      lines.push("", `*Total Amount: ₹${total}*`, "", "Delivery Address: ");
+      const message = encodeURIComponent(lines.join("\n"));
+      window.open(`https://wa.me{WHATSAPP_NUMBER}?text=${message}`, "_blank");
+    }
+
+    renderMenu();
+  </script>
+</body>
+</html>
