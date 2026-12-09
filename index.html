@@ -26,11 +26,20 @@
     .qty-box { display: flex; align-items: center; gap: 10px; }
     .qty-btn { width: 30px; height: 30px; border: none; border-radius: 6px; background: #d9381e; color: #fff; font-size: 1.1rem; font-weight: bold; cursor: pointer; }
     .qty-val { font-weight: 700; min-width: 20px; text-align: center; }
-    .address-box { background: #fff; border: 1px solid #f3e8df; border-radius: 12px; padding: 16px; margin-top: 26px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-    .address-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .box { background: #fff; border: 1px solid #f3e8df; border-radius: 12px; padding: 16px; margin-top: 22px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .box-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
     .gps-btn { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 8px 14px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
-    .address-input { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.95rem; min-height: 68px; }
+    .address-input { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.95rem; min-height: 64px; }
     .gps-status { font-size: 0.82rem; color: #6b7280; margin-top: 6px; }
+    .pay-options { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+    .pay-option { flex: 1; min-width: 180px; border: 2px solid #e5e7eb; border-radius: 10px; padding: 12px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-weight: 600; }
+    .pay-option.active { border-color: #5f259f; background: #f5f3ff; color: #4c1d95; }
+    .upi-panel { margin-top: 14px; padding: 14px; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 10px; }
+    .upi-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; font-size: 0.92rem; }
+    .copy-btn { background: #fff; border: 1px solid #c4b5fd; color: #5f259f; padding: 4px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.82rem; }
+    .phonepe-btn { width: 100%; background: #5f259f; color: #fff; border: none; padding: 11px 16px; border-radius: 8px; font-weight: 700; font-size: 0.95rem; cursor: pointer; }
+    .phonepe-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+    .upi-note { font-size: 0.8rem; color: #4b5563; margin-top: 8px; }
     .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #111827; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 100; }
     .cart-info strong { font-size: 1.15rem; color: #f59e0b; }
     .whatsapp-btn { background: #25d366; color: #064e3b; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 0.95rem; cursor: pointer; }
@@ -44,7 +53,7 @@
     <p>Hot, Spicy & Freshly Fried Fish and Chicken</p>
     <div class="badge-bar">
       <span class="badge">Freshly Fried on Order</span>
-      <span class="badge">UPI & Cash Accepted</span>
+      <span class="badge">PhonePe / UPI & Cash Accepted</span>
       <span class="badge">Evening & Dinner Delivery</span>
     </div>
   </header>
@@ -55,13 +64,33 @@
     <h2 class="section-title">Chicken Fry Specials</h2>
     <div class="grid" id="chicken-menu"></div>
 
-    <section class="address-box">
-      <div class="address-header">
-        <h3>Delivery Address</h3>
+    <section class="box">
+      <div class="box-header">
+        <h3>1. Delivery Address</h3>
         <button type="button" class="gps-btn" id="gps-btn" onclick="detectLocation()">📍 Use My Current Location</button>
       </div>
       <textarea id="delivery-address" class="address-input" placeholder="Tap 'Use My Current Location' or enter House/Flat No., Street, Landmark..."></textarea>
       <div class="gps-status" id="gps-status"></div>
+    </section>
+
+    <section class="box">
+      <h3>2. Payment Method</h3>
+      <div class="pay-options">
+        <label class="pay-option active" id="opt-upi" onclick="selectPay('UPI')">
+          <input type="radio" name="pay" checked /> PhonePe / GPay / UPI
+        </label>
+        <label class="pay-option" id="opt-cod" onclick="selectPay('COD')">
+          <input type="radio" name="pay" /> Cash on Delivery
+        </label>
+      </div>
+      <div class="upi-panel" id="upi-panel">
+        <div class="upi-row">
+          <span>PhonePe / UPI ID: <strong id="upi-id-text">9701784868@ybl</strong></span>
+          <button type="button" class="copy-btn" onclick="copyUpi()">Copy UPI ID</button>
+        </div>
+        <button type="button" class="phonepe-btn" id="phonepe-btn" onclick="payWithUpi()" disabled>Pay ₹0 via PhonePe / UPI</button>
+        <p class="upi-note">Tip: Complete payment in PhonePe (or pay to <strong>9701784868</strong>), then tap <strong>Order on WhatsApp</strong> below and attach your payment screenshot.</p>
+      </div>
     </section>
 
     <footer>
@@ -77,7 +106,10 @@
 
   <script>
     const PHONE = "919701784868";
+    const UPI_ID = "9701784868@ybl";
+    const SHOP_NAME = "Crispy Fry House";
     const S = String.fromCharCode(47);
+
     const items = [
       { id: "fish-fry", cat: "fish", name: "Fish Fry", unit: "1 Piece", price: 40, img: "fish-fry.jpg" },
       { id: "fish-head", cat: "fish", name: "Fish Head Fry", unit: "1 Piece", price: 45, img: "fish-head.jpg" },
@@ -86,8 +118,11 @@
       { id: "chicken-wings", cat: "chicken", name: "Chicken Wings Fry", unit: "1 Piece", price: 40, img: "chicken-wings.jpg" },
       { id: "chicken-leg", cat: "chicken", name: "Chicken Leg Fry", unit: "1 Piece", price: 50, img: "chicken-leg.jpg" }
     ];
+
     const cart = {};
     let mapLink = "";
+    let payMethod = "UPI";
+    let currentTotal = 0;
 
     items.forEach(i => {
       const el = document.createElement("div");
@@ -101,40 +136,14 @@
       document.getElementById("q-" + id).textContent = cart[id];
       let n = 0, p = 0;
       items.forEach(i => { const c = cart[i.id] || 0; n += c; p += c * i.price; });
+      currentTotal = p;
       document.getElementById("total-items").textContent = n + (n === 1 ? " item" : " items");
       document.getElementById("total-price").textContent = "₹" + p;
       document.getElementById("order-btn").disabled = n === 0;
+      const ppBtn = document.getElementById("phonepe-btn");
+      ppBtn.disabled = n === 0;
+      ppBtn.textContent = "Pay ₹" + p + " via PhonePe / UPI";
     }
 
-    function detectLocation() {
-      const st = document.getElementById("gps-status"), box = document.getElementById("delivery-address"), btn = document.getElementById("gps-btn");
-      if (!navigator.geolocation) { st.textContent = "GPS not supported. Type your address manually."; return; }
-      btn.disabled = true; btn.textContent = "Detecting..."; st.textContent = "Allow location access when prompted...";
-      navigator.geolocation.getCurrentPosition(async pos => {
-        const lat = pos.coords.latitude.toFixed(6), lng = pos.coords.longitude.toFixed(6);
-        mapLink = "https:" + S + S + "https://google.com" + S + "?q=" + lat + "," + lng;
-        try {
-          const res = await fetch("https:" + S + S + "nominatim.openstreetmap.org" + S + "reverse?format=json&lat=" + lat + "&lon=" + lng);
-          const data = await res.json();
-          box.value = (data && data.display_name) ? data.display_name : ("GPS: " + lat + ", " + lng);
-        } catch (e) { box.value = "GPS: " + lat + ", " + lng; }
-        st.textContent = "✓ Location captured! Add Flat/House No. above if needed.";
-        btn.disabled = false; btn.textContent = "📍 Update Location";
-      }, () => {
-        st.textContent = "Location blocked or unavailable. Please type your address manually.";
-        btn.disabled = false; btn.textContent = "📍 Use My Current Location";
-      }, { enableHighAccuracy: true, timeout: 10000 });
-    }
-
-    function sendWhatsAppOrder() {
-      const addr = document.getElementById("delivery-address").value.trim();
-      if (!addr && !mapLink) { alert("Please tap 'Use My Current Location' or enter your delivery address."); return; }
-      let lines = ["Hello! I would like to place an order:", ""], total = 0;
-      items.forEach(i => { const c = cart[i.id] || 0; if (c > 0) { total += c * i.price; lines.push("• " + i.name + " (" + i.unit + ") x " + c + " = ₹" + (c * i.price)); } });
-      lines.push("", "*Total Amount: ₹" + total + "*", "", "*Delivery Address:* " + (addr || "See Map Pin"));
-      if (mapLink) lines.push("*Google Maps Pin:* " + mapLink);
-      window.location.href = "https:" + S + S + "wa.me" + S + PHONE + "?text=" + encodeURIComponent(lines.join("\n"));
-    }
-  </script>
-</body>
-</html>
+    function selectPay(mode) {
+      payMethod = mode;
