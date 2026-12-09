@@ -371,7 +371,7 @@
       document.getElementById("order-btn").disabled = totalItems === 0;
     }
 
-    function sendWhatsAppOrder() {
+        function sendWhatsAppOrder() {
       let lines = ["Hello! I would like to place an order:", ""];
       let total = 0;
 
@@ -386,7 +386,8 @@
 
       lines.push("", "*Total Amount: ₹" + total + "*", "", "Delivery Address: ");
       const message = encodeURIComponent(lines.join("\n"));
-      window.location.href = "https://whatsapp.com" + message;
+      const baseUrl = "https://whatsapp.com";
+      window.location.href = baseUrl + "?phone=919701784868&text=" + message;
     }
 
 
