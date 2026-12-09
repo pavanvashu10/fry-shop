@@ -147,3 +147,53 @@
 
     function selectPay(mode) {
       payMethod = mode;
+            document.getElementById("opt-upi").classList.toggle("active", mode === "UPI");
+      document.getElementById("opt-cod").classList.toggle("active", mode === "COD");
+      document.getElementById("upi-panel").style.display = mode === "UPI" ? "block" : "none";
+    }
+
+    function copyUpi() {
+      navigator.clipboard.writeText(UPI_ID);
+      alert("Copied UPI ID: " + UPI_ID);
+    }
+
+    function payWithUpi() {
+      if (currentTotal <= 0) return;
+      window.location.href = "upi:" + S + S + "pay?pa=" + encodeURIComponent(UPI_ID) + "&pn=" + encodeURIComponent(SHOP_NAME) + "&am=" + currentTotal + "&cu=INR";
+    }
+
+    function detectLocation() {
+      const st = document.getElementById("gps-status"), box = document.getElementById("delivery-address"), btn = document.getElementById("gps-btn");
+      if (!navigator.geolocation) { st.textContent = "GPS not supported. Type your address manually."; return; }
+      btn.disabled = true; btn.textContent = "Detecting..."; st.textContent = "Allow location access when prompted...";
+      navigator.geolocation.getCurrentPosition(async pos => {
+        const lat = pos.coords.latitude.toFixed(6), lng = pos.coords.longitude.toFixed(6);
+        mapLink = "https:" + S + S + "https://google.com" + S + "maps?q=" + lat + "," + lng;
+        try {
+          const res = await fetch("https:" + S + S + "nominatim.openstreetmap.org" + S + "reverse?format=json&lat=" + lat + "&lon=" + lng);
+          const data = await res.json();
+          box.value = (data && data.display_name) ? data.display_name : ("GPS: " + lat + ", " + lng);
+        } catch (e) { box.value = "GPS: " + lat + ", " + lng; }
+        st.textContent = "✓ Location captured! Add Flat/House No. above if needed.";
+        btn.disabled = false; btn.textContent = "📍 Update Location";
+      }, () => {
+        st.textContent = "Location blocked or unavailable. Please type your address manually.";
+        btn.disabled = false; btn.textContent = "📍 Use My Current Location";
+      }, { enableHighAccuracy: true, timeout: 10000 });
+    }
+
+    function sendWhatsAppOrder() {
+      const addr = document.getElementById("delivery-address").value.trim();
+      if (!addr && !mapLink) { alert("Please tap 'Use My Current Location' or enter your delivery address."); return; }
+      let lines = ["Hello! I would like to place an order:", ""], total = 0;
+      items.forEach(i => { const c = cart[i.id] || 0; if (c > 0) { total += c * i.price; lines.push("• " + i.name + " (" + i.unit + ") x " + c + " = ₹" + (c * i.price)); } });
+      lines.push("", "*Total Amount: ₹" + total + "*");
+      lines.push("*Payment Method:* " + (payMethod === "UPI" ? "PhonePe / UPI (Sending payment screenshot)" : "Cash on Delivery"));
+      lines.push("*Delivery Address:* " + (addr || "See Map Pin"));
+      if (mapLink) lines.push("*Google Maps Pin:* " + mapLink);
+      window.location.href = "https:" + S + S + "wa.me" + S + PHONE + "?text=" + encodeURIComponent(lines.join("\n"));
+    }
+  </script>
+</body>
+</html>
+
