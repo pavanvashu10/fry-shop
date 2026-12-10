@@ -168,7 +168,7 @@
       btn.disabled = true; btn.textContent = "Detecting..."; st.textContent = "Allow location access when prompted...";
       navigator.geolocation.getCurrentPosition(async pos => {
         const lat = pos.coords.latitude.toFixed(6), lng = pos.coords.longitude.toFixed(6);
-        mapLink = "https:" + S + S + "https://google.com" + S + "maps" + S + "dir" + S + "?api=1&destination=" + lat + "," + lng;
+        mapLink = "https:" + S + S + "www.google.com" + S + "maps" + S + "dir" + S + "?api=1&destination=" + lat + "," + lng;
         try {
           const res = await fetch("https:" + S + S + "nominatim.openstreetmap.org" + S + "reverse?format=json&lat=" + lat + "&lon=" + lng);
           const data = await res.json();
