@@ -83,20 +83,13 @@
           <input type="radio" name="pay" /> Cash on Delivery
         </label>
       </div>
-      <div class="upi-panel" id="upi-panel">
-        <div style="text-align:center; margin-bottom:12px;">
-          <img src="qr.png" alt="Scan QR to Pay" style="width:180px; height:180px; border-radius:10px; border:1px solid #ddd6fe; background:#fff; padding:6px;" onerror="this.style.display='none'" />
-          <div style="font-size:0.82rem; color:#4c1d95; font-weight:600; margin-top:4px;">Scan with PhonePe / GPay / Paytm</div>
-        </div>
+            <div class="upi-panel" id="upi-panel">
         <div class="upi-row">
-          <span>UPI ID: <strong id="upi-id-text">9701784868@ybl</strong></span>
+          <span>Merchant UPI ID: <strong id="upi-id-text">BHARATPE.9H0M0Z1D4F598703@unitype</strong></span>
           <button type="button" class="copy-btn" onclick="copyUpi()">Copy UPI ID</button>
         </div>
-        <div class="upi-row" style="margin-bottom:0;">
-          <span>PhonePe / GPay No: <strong>9701784868</strong></span>
-          <button type="button" class="copy-btn" onclick="navigator.clipboard.writeText('9701784868'); alert('Copied Number: 9701784868');">Copy Number</button>
-        </div>
-        <p class="upi-note">Pay <strong id="pay-amt-label">₹0</strong> using the QR code, UPI ID, or mobile number above, then tap <strong>Order on WhatsApp</strong> below and attach your payment screenshot.</p>
+        <button type="button" class="phonepe-btn" id="phonepe-btn" onclick="payWithUpi()" disabled>Pay ₹0 via PhonePe / GPay / UPI</button>
+        <p class="upi-note">Tap above to open PhonePe / GPay with the exact amount pre-filled, complete payment, then tap <strong>Order on WhatsApp</strong> below and attach your screenshot.</p>
       </div>
     </section>
 
