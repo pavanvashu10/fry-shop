@@ -162,25 +162,48 @@
       window.location.href = "upi:" + S + S + "pay?pa=" + encodeURIComponent(UPI_ID) + "&pn=" + encodeURIComponent(SHOP_NAME) + "&am=" + currentTotal + "&cu=INR";
     }
 
-    function detectLocation() {
-      const st = document.getElementById("gps-status"), box = document.getElementById("delivery-address"), btn = document.getElementById("gps-btn");
-      if (!navigator.geolocation) { st.textContent = "GPS not supported. Type your address manually."; return; }
-      btn.disabled = true; btn.textContent = "Detecting..."; st.textContent = "Allow location access when prompted...";
-      navigator.geolocation.getCurrentPosition(async pos => {
-        const lat = pos.coords.latitude.toFixed(6), lng = pos.coords.longitude.toFixed(6);
-        mapLink = "https:" + S + S + "www.google.com" + S + "maps" + S + "dir" + S + "?api=1&destination=" + lat + "," + lng;
-        try {
-          const res = await fetch("https:" + S + S + "nominatim.openstreetmap.org" + S + "reverse?format=json&lat=" + lat + "&lon=" + lng);
-          const data = await res.json();
-          box.value = (data && data.display_name) ? data.display_name : ("GPS: " + lat + ", " + lng);
-        } catch (e) { box.value = "GPS: " + lat + ", " + lng; }
-        st.textContent = "✓ Location captured! Add Flat/House No. above if needed.";
-        btn.disabled = false; btn.textContent = "📍 Update Location";
-      }, () => {
+  function detectLocation() {
+    const st = document.getElementById("gps-status"), box = document.getElementById("delivery-address"), btn = document.getElementById("gps-btn");
+    if (!navigator.geolocation) { st.textContent = "GPS not supported. Type your address manually."; return; }
+    btn.disabled = true; btn.textContent = "Locking GPS..."; st.textContent = "Getting exact GPS pin (please wait a few seconds)...";
+
+    let bestPos = null;
+    let finished = false;
+
+    const finish = async (pos) => {
+      if (finished) return;
+      finished = true;
+      navigator.geolocation.clearWatch(watchId);
+
+      const lat = pos.coords.latitude.toFixed(6), lng = pos.coords.longitude.toFixed(6);
+      const acc = Math.round(pos.coords.accuracy);
+      mapLink = "https:" + S + S + "www." + "google.com" + S + "maps" + S + "dir" + S + "?api=1&destination=" + lat + "," + lng;
+
+      try {
+        const res = await fetch("https:" + S + S + "nominatim.openstreetmap.org" + S + "reverse?format=json&lat=" + lat + "&lon=" + lng);
+        const data = await res.json();
+        box.value = (data && data.display_name) ? data.display_name : ("GPS: " + lat + ", " + lng);
+      } catch (e) { box.value = "GPS: " + lat + ", " + lng; }
+
+      st.textContent = acc <= 100
+        ? "✓ Exact location captured (within " + acc + "m)! Add Flat/House No. above."
+        : "⚠️ Approximate location (~" + acc + "m off — turn ON phone Location/GPS or type landmark).";
+      btn.disabled = false; btn.textContent = "📍 Update Location";
+    };
+
+    const watchId = navigator.geolocation.watchPosition(pos => {
+      if (!bestPos || pos.coords.accuracy < bestPos.coords.accuracy) bestPos = pos;
+      if (pos.coords.accuracy <= 40) finish(pos);
+    }, () => {
+      if (!finished) {
+        finished = true;
         st.textContent = "Location blocked or unavailable. Please type your address manually.";
         btn.disabled = false; btn.textContent = "📍 Use My Current Location";
-      }, { enableHighAccuracy: true, timeout: 10000 });
-    }
+      }
+    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+
+    setTimeout(() => { if (bestPos && !finished) finish(bestPos); }, 6000);
+  }
 
     function sendWhatsAppOrder() {
       const addr = document.getElementById("delivery-address").value.trim();
