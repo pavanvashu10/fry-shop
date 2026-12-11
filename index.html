@@ -333,10 +333,19 @@
       let lines = ["Hello! I would like to place an order:", ""], total = 0;
       items.forEach(i => { const c = cart[i.id] || 0; if (c > 0) { total += c * i.price; lines.push("• " + i.name + " (" + i.unit + ") x " + c + " = ₹" + (c * i.price)); } });
       lines.push("", "*Total Amount: ₹" + total + "*");
-      lines.push("*Payment Method:* " + (payMethod === "UPI" ? "PhonePe / UPI (Sending payment screenshot)" : "Cash on Delivery"));
+      if (payMethod === "UPI") {
+        lines.push("*Payment Method:* PhonePe / UPI (Online Paid)");
+        lines.push("📸 *IMPORTANT:* Please attach your payment receipt screenshot here before sending!");
+      } else {
+        lines.push("*Payment Method:* Cash on Delivery");
+      }
       lines.push("*Delivery Time:* " + timeText);
       lines.push("*Delivery Address:* " + (addr || "See Map Pin"));
       if (mapLink) lines.push("*Google Maps Pin:* " + mapLink);
+
+      if (payMethod === "UPI") {
+        alert("Reminder: Once WhatsApp opens, please tap the attachment (📎) icon and attach your payment receipt screenshot!");
+      }
       window.location.href = "https:" + S + S + "wa.me" + S + PHONE + "?text=" + encodeURIComponent(lines.join("\n"));
     }
   </script>
