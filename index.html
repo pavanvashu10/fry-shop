@@ -147,9 +147,7 @@
     <div class="cart-info"><span id="total-items">0 items</span> | Total: <strong id="total-price">₹0</strong></div>
     <button class="whatsapp-btn" id="order-btn" onclick="sendWhatsAppOrder()" disabled>Order on WhatsApp</button>
   </div>
-
-  <script>
-      <script>
+    <script>
     const UPI_ID = "Q002203184@ybl";
     const PHONE = "919701784868";
     const SHOP_NAME = "SYT Bumchick House";
@@ -204,8 +202,6 @@
       document.getElementById("order-btn").disabled = n === 0;
       const qrLabel = document.getElementById("qr-amt-label");
       if (qrLabel) qrLabel.textContent = "₹" + p;
-      const qrNote = document.getElementById("qr-amt-note");
-      if (qrNote) qrNote.textContent = p;
       const dlBtn = document.getElementById("download-qr-btn");
       if (dlBtn) dlBtn.disabled = n === 0;
       renderDynamicQr(p);
@@ -227,21 +223,16 @@
 
     function selectTime(mode) {
       deliveryMode = mode;
-      const optNow = document.getElementById("opt-now");
-      const optPre = document.getElementById("opt-pre");
-      const nowNote = document.getElementById("now-note");
-      const prePanel = document.getElementById("prebook-panel");
-      if (optNow) optNow.classList.toggle("active", mode === "NOW");
-      if (optPre) optPre.classList.toggle("active", mode === "PRE");
-      if (nowNote) nowNote.style.display = mode === "NOW" ? "block" : "none";
-      if (prePanel) prePanel.style.display = mode === "PRE" ? "block" : "none";
+      document.getElementById("opt-now").classList.toggle("active", mode === "NOW");
+      document.getElementById("opt-pre").classList.toggle("active", mode === "PRE");
+      document.getElementById("now-note").style.display = mode === "NOW" ? "block" : "none";
+      document.getElementById("prebook-panel").style.display = mode === "PRE" ? "block" : "none";
     }
 
     function copyUpi() {
       navigator.clipboard.writeText(UPI_ID);
       alert("Copied UPI ID: " + UPI_ID);
     }
-
     function renderDynamicQr(amount) {
       const box = document.getElementById("dynamic-qr");
       if (!box) return;
@@ -338,122 +329,8 @@
 
       let timeText = "Deliver Now (Approx. 30 mins)";
       if (deliveryMode === "PRE") {
-        const dateEl = document.getElementById("prebook-date");
-        const timeEl = document.getElementById("prebook-time");
-        const rawDate = dateEl ? dateEl.value : "";
-        const rawTime = timeEl ? timeEl.value : "";
-        if (!rawDate || !rawTime) {
-          alert("Please select both a delivery date and time for pre-booking.");
-          return;
-        }
-        const [yyyy, mm, dd] = rawDate.split("-");
-        const [hh, min] = rawTime.split(":");
-        const h12 = (hh % 12) || 12;
-        const ampm = hh >= 12 ? "PM" : "AM";
-        timeText = "Pre-Booked for " + dd + "/" + mm + "/" + yyyy + " at " + h12 + ":" + min + " " + ampm + " (On-time delivery)";
-      }
-
-      let lines = ["Hello! I would like to place an order:", ""], total = 0;
-       function renderDynamicQr(amount) {
-      const box = document.getElementById("dynamic-qr");
-      if (!box) return;
-      if (typeof QRCode === "undefined") {
-        setTimeout(() => renderDynamicQr(amount), 300);
-        return;
-      }
-      box.innerHTML = "";
-      const upiStr = "upi:" + S + S + "pay?pa=" + encodeURIComponent(UPI_ID) +
-                     "&pn=" + encodeURIComponent(SHOP_NAME) +
-                     (amount > 0 ? "&am=" + amount.toFixed(2) : "") +
-                     "&cu=INR";
-      new QRCode(box, { text: upiStr, width: 170, height: 170 });
-    }
-
-    function downloadQr() {
-      const minErr = checkMinOrder();
-      if (minErr) { alert(minErr); return; }
-      const srcEl = document.querySelector("#dynamic-qr canvas") || document.querySelector("#dynamic-qr img");
-      if (!srcEl) {
-        alert("QR is still loading, please wait a second and tap again.");
-        return;
-      }
-      const pad = 32;
-      const size = 320;
-      const out = document.createElement("canvas");
-      out.width = size + pad * 2;
-      out.height = size + pad * 2;
-      const ctx = out.getContext("2d");
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, out.width, out.height);
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(srcEl, pad, pad, size, size);
-
-      const link = document.createElement("a");
-      link.download = "SYT-Bumchick-Pay-" + currentTotal + ".png";
-      link.href = out.toDataURL("image/png");
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }
-
-    renderDynamicQr(0);
-
-    function detectLocation() {
-      const st = document.getElementById("gps-status"), box = document.getElementById("delivery-address"), btn = document.getElementById("gps-btn");
-      if (!navigator.geolocation) { st.textContent = "GPS not supported. Type your address manually."; return; }
-      btn.disabled = true; btn.textContent = "Locking GPS..."; st.textContent = "Getting exact GPS pin (please wait a few seconds)...";
-
-      let bestPos = null;
-      let finished = false;
-
-      const finish = async (pos) => {
-        if (finished) return;
-        finished = true;
-        navigator.geolocation.clearWatch(watchId);
-
-        const lat = pos.coords.latitude.toFixed(6), lng = pos.coords.longitude.toFixed(6);
-        const acc = Math.round(pos.coords.accuracy);
-        mapLink = "https:" + S + S + "www." + "google.com" + S + "maps" + S + "dir" + S + "?api=1&destination=" + lat + "," + lng;
-
-        try {
-          const res = await fetch("https:" + S + S + "nominatim.openstreetmap.org" + S + "reverse?format=json&lat=" + lat + "&lon=" + lng);
-          const data = await res.json();
-          box.value = (data && data.display_name) ? data.display_name : ("GPS: " + lat + ", " + lng);
-        } catch (e) { box.value = "GPS: " + lat + ", " + lng; }
-
-        st.textContent = acc <= 100
-          ? "✓ Exact location captured (within " + acc + "m)! Add Flat/House No. above."
-          : "⚠️ Approximate location (~" + acc + "m off — turn ON phone Location/GPS or type landmark).";
-        btn.disabled = false; btn.textContent = "📍 Update Location";
-      };
-
-      const watchId = navigator.geolocation.watchPosition(pos => {
-        if (!bestPos || pos.coords.accuracy < bestPos.coords.accuracy) bestPos = pos;
-        if (pos.coords.accuracy <= 40) finish(pos);
-      }, () => {
-        if (!finished) {
-          finished = true;
-          st.textContent = "Location blocked or unavailable. Please type your address manually.";
-          btn.disabled = false; btn.textContent = "📍 Use My Current Location";
-        }
-      }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
-
-      setTimeout(() => { if (bestPos && !finished) finish(bestPos); }, 6000);
-    }
-
-    function sendWhatsAppOrder() {
-      const minErr = checkMinOrder();
-      if (minErr) { alert(minErr); return; }
-
-      const addr = document.getElementById("delivery-address").value.trim();
-      if (!addr && !mapLink) { alert("Please tap 'Use My Current Location' or enter your delivery address."); return; }
-
-      let timeText = "Deliver Now (Approx. 30 mins)";
-      if (deliveryMode === "PRE") {
-        const dateEl = document.getElementById("prebook-date");
-        const timeEl = document.getElementById("prebook-time");
-        const rawDate = dateEl ? dateEl.value : "";
-        const rawTime = timeEl ? timeEl.value : "";
+        const rawDate = document.getElementById("prebook-date").value;
+        const rawTime = document.getElementById("prebook-time").value;
         if (!rawDate || !rawTime) {
           alert("Please select both a delivery date and time for pre-booking.");
           return;
@@ -482,8 +359,8 @@
         alert("Reminder: Once WhatsApp opens, please tap the attachment (📎) icon and attach your payment receipt screenshot!");
       }
       window.location.href = "https:" + S + S + "wa.me" + S + PHONE + "?text=" + encodeURIComponent(lines.join("\n"));
-    }   
-  </script>
-</body>
+    }
+    </script>
+  </body>
 </html>
 
