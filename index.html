@@ -185,23 +185,30 @@
       new QRCode(box, { text: upiStr, width: 170, height: 170 });
     }
 
-    function downloadQr() {
-      const canvas = document.querySelector("#dynamic-qr canvas");
-      const img = document.querySelector("#dynamic-qr img");
-      const dataUrl = canvas ? canvas.toDataURL("image/png") : (img ? img.src : "");
-      if (!dataUrl) {
+  function downloadQr() {
+      const srcEl = document.querySelector("#dynamic-qr canvas") || document.querySelector("#dynamic-qr img");
+      if (!srcEl) {
         alert("QR is still loading, please wait a second and tap again.");
         return;
       }
+      const pad = 32;
+      const size = 320;
+      const out = document.createElement("canvas");
+      out.width = size + pad * 2;
+      out.height = size + pad * 2;
+      const ctx = out.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, out.width, out.height);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(srcEl, pad, pad, size, size);
+
       const link = document.createElement("a");
       link.download = "SYT-Bumchick-Pay-" + currentTotal + ".png";
-      link.href = dataUrl;
+      link.href = out.toDataURL("image/png");
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
     }
-
-    renderDynamicQr(0);
   function detectLocation() {
     const st = document.getElementById("gps-status"), box = document.getElementById("delivery-address"), btn = document.getElementById("gps-btn");
     if (!navigator.geolocation) { st.textContent = "GPS not supported. Type your address manually."; return; }
