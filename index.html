@@ -80,7 +80,39 @@
       <textarea id="delivery-address" class="address-input" placeholder="Tap 'Use My Current Location' or enter House/Flat No., Street, Landmark..."></textarea>
       <div class="gps-status" id="gps-status"></div>
     </section>
-
+        <section class="box">
+      <h3>2. Delivery Timing</h3>
+      <div class="pay-options">
+        <label class="pay-option active" id="opt-now" onclick="selectTime('NOW')">
+          <input type="radio" name="deliv-time" checked /> Deliver Now (~30 mins)
+        </label>
+        <label class="pay-option" id="opt-pre" onclick="selectTime('PRE')">
+          <input type="radio" name="deliv-time" /> Pre-Book (Date & Time)
+        </label>
+      </div>
+      <div id="now-note" class="gps-status" style="margin-top:10px;">
+        ⚡ Standard delivery takes approximately <strong>30 minutes</strong> from order confirmation.
+      </div>
+      <div id="prebook-panel" style="display:none; margin-top:12px;">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <div style="flex:1; min-width:140px;">
+            <label for="prebook-date" style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:5px; color:#374151;">
+              Select Date:
+            </label>
+            <input type="date" id="prebook-date" class="address-input" style="min-height:44px;" />
+          </div>
+          <div style="flex:1; min-width:140px;">
+            <label for="prebook-time" style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:5px; color:#374151;">
+              Select Time (7:00 PM – 10:30 PM):
+            </label>
+            <input type="time" id="prebook-time" min="19:00" max="22:30" class="address-input" style="min-height:44px;" />
+          </div>
+        </div>
+        <div class="gps-status" style="margin-top:8px;">
+          🕒 Pre-booked orders are freshly fried and delivered right on your chosen date & time!
+        </div>
+      </div>
+    </section>
     <section class="box">
       <h3>2. Payment Method</h3>
       <div class="pay-options">
@@ -165,6 +197,30 @@
       document.getElementById("upi-panel").style.display = mode === "UPI" ? "block" : "none";
     }
 
+        function selectPay(mode) {
+      payMethod = mode;
+      document.getElementById("opt-upi").classList.toggle("active", mode === "UPI");
+      document.getElementById("opt-cod").classList.toggle("active", mode === "COD");
+      document.getElementById("upi-panel").style.display = mode === "UPI" ? "block" : "none";
+    }
+
+    let deliveryMode = "NOW";
+
+    const todayStr = new Date().toISOString().split("T")[0];
+    const dateInput = document.getElementById("prebook-date");
+    if (dateInput) {
+      dateInput.min = todayStr;
+      dateInput.value = todayStr;
+    }
+
+    function selectTime(mode) {
+      deliveryMode = mode;
+      document.getElementById("opt-now").classList.toggle("active", mode === "NOW");
+      document.getElementById("opt-pre").classList.toggle("active", mode === "PRE");
+      document.getElementById("now-note").style.display = mode === "NOW" ? "block" : "none";
+      document.getElementById("prebook-panel").style.display = mode === "PRE" ? "block" : "none";
+    }
+    
     function copyUpi() {
       navigator.clipboard.writeText(UPI_ID);
       alert("Copied UPI ID: " + UPI_ID);
@@ -253,12 +309,32 @@
   }
 
     function sendWhatsAppOrder() {
+      const minErr = checkMinOrder();
+      if (minErr) { alert(minErr); return; }
+
       const addr = document.getElementById("delivery-address").value.trim();
       if (!addr && !mapLink) { alert("Please tap 'Use My Current Location' or enter your delivery address."); return; }
+
+      let timeText = "Deliver Now (Approx. 30 mins)";
+      if (deliveryMode === "PRE") {
+        const rawDate = document.getElementById("prebook-date").value;
+        const rawTime = document.getElementById("prebook-time").value;
+        if (!rawDate || !rawTime) {
+          alert("Please select both a delivery date and time for pre-booking.");
+          return;
+        }
+        const [yyyy, mm, dd] = rawDate.split("-");
+        const [hh, min] = rawTime.split(":");
+        const h12 = (hh % 12) || 12;
+        const ampm = hh >= 12 ? "PM" : "AM";
+        timeText = "Pre-Booked for " + dd + "/" + mm + "/" + yyyy + " at " + h12 + ":" + min + " " + ampm + " (On-time delivery)";
+      }
+
       let lines = ["Hello! I would like to place an order:", ""], total = 0;
       items.forEach(i => { const c = cart[i.id] || 0; if (c > 0) { total += c * i.price; lines.push("• " + i.name + " (" + i.unit + ") x " + c + " = ₹" + (c * i.price)); } });
       lines.push("", "*Total Amount: ₹" + total + "*");
       lines.push("*Payment Method:* " + (payMethod === "UPI" ? "PhonePe / UPI (Sending payment screenshot)" : "Cash on Delivery"));
+      lines.push("*Delivery Time:* " + timeText);
       lines.push("*Delivery Address:* " + (addr || "See Map Pin"));
       if (mapLink) lines.push("*Google Maps Pin:* " + mapLink);
       window.location.href = "https:" + S + S + "wa.me" + S + PHONE + "?text=" + encodeURIComponent(lines.join("\n"));
