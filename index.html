@@ -48,8 +48,9 @@
   </style>
 <script>
   (function() {
+    var sl = String.fromCharCode(47);
     var s = document.createElement('script');
-    s.src = 'https://' + 'cdnjs.' + 'https://cloudflare.com';
+    s.src = 'https:' + sl + sl + 'cdn.jsdelivr.' + 'net' + sl + 'npm' + sl + 'qrcodejs@1.0.0' + sl + 'qrcode.min.js';
     document.head.appendChild(s);
   })();
 </script>  
@@ -102,17 +103,10 @@
         </div>
         <p class="upi-note"><strong>How to Pay on This Phone:</strong> Tap <em>Save QR Code</em> (or <em>Copy UPI ID</em>) -> Open PhonePe/GPay -> Tap <em>Scan QR -> Upload from Gallery</em> (exact amount auto-fills!) -> Tap <strong>Order on WhatsApp</strong> below and attach your screenshot.</p>
       </div>    
-        <div class="upi-row">
-          <span>Merchant UPI ID: <strong id="upi-id-text">Q002203184@ybl</strong></span>
-          <button type="button" class="copy-btn" onclick="copyUpi()">Copy UPI ID</button>
-        </div>
-        <button type="button" class="phonepe-btn" id="phonepe-btn" onclick="payWithUpi()" disabled>Pay ₹0 via PhonePe / GPay / UPI</button>
-        <p class="upi-note">Tap above to open PhonePe / GPay with the exact amount pre-filled, complete payment, then tap <strong>Order on WhatsApp</strong> below and attach your screenshot.</p>
-      </div>
     </section>
 
     <footer>
-      <p><strong>Timings:</strong> 5:00 PM – 10:30 PM | <strong>Delivery Areas:</strong> Sanathnagar & Local Areas in Hyderabad</p>
+      <p><strong>Timings:</strong> 7:00 PM – 10:30 PM | <strong>Delivery Areas:</strong> Sanathnagar & Local Areas in Hyderabad</p>
       <p style="margin-top:6px;">Order directly via WhatsApp for quick hot delivery.</p>
     </footer>
   </main>
@@ -176,28 +170,38 @@
       alert("Copied UPI ID: " + UPI_ID);
     }
 
-    function renderDynamicQr(amount) {
-  const box = document.getElementById("dynamic-qr");
-  if (!box || typeof QRCode === "undefined") return;
-  box.innerHTML = "";
-  const upiStr = "upi:" + S + S + "pay?pa=" + encodeURIComponent(UPI_ID) +
-                 "&pn=" + encodeURIComponent(SHOP_NAME) +
-                 (amount > 0 ? "&am=" + amount.toFixed(2) : "") +
-                 "&cu=INR";
-  new QRCode(box, { text: upiStr, width: 170, height: 170 });
-}
+        function renderDynamicQr(amount) {
+      const box = document.getElementById("dynamic-qr");
+      if (!box) return;
+      if (typeof QRCode === "undefined") {
+        setTimeout(() => renderDynamicQr(amount), 300);
+        return;
+      }
+      box.innerHTML = "";
+      const upiStr = "upi:" + S + S + "pay?pa=" + encodeURIComponent(UPI_ID) +
+                     "&pn=" + encodeURIComponent(SHOP_NAME) +
+                     (amount > 0 ? "&am=" + amount.toFixed(2) : "") +
+                     "&cu=INR";
+      new QRCode(box, { text: upiStr, width: 170, height: 170 });
+    }
 
-function downloadQr() {
-  const canvas = document.querySelector("#dynamic-qr canvas");
-  if (!canvas) return;
-  const link = document.createElement("a");
-  link.download = "SYT-Bumchick-Pay-" + currentTotal + ".png";
-  link.href = canvas.toDataURL("image/png");
-  link.click();
-}
+    function downloadQr() {
+      const canvas = document.querySelector("#dynamic-qr canvas");
+      const img = document.querySelector("#dynamic-qr img");
+      const dataUrl = canvas ? canvas.toDataURL("image/png") : (img ? img.src : "");
+      if (!dataUrl) {
+        alert("QR is still loading, please wait a second and tap again.");
+        return;
+      }
+      const link = document.createElement("a");
+      link.download = "SYT-Bumchick-Pay-" + currentTotal + ".png";
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
 
-window.addEventListener("load", () => renderDynamicQr(0));
-
+    renderDynamicQr(0);
   function detectLocation() {
     const st = document.getElementById("gps-status"), box = document.getElementById("delivery-address"), btn = document.getElementById("gps-btn");
     if (!navigator.geolocation) { st.textContent = "GPS not supported. Type your address manually."; return; }
