@@ -46,6 +46,13 @@
     .whatsapp-btn:disabled { background: #4b5563; color: #9ca3af; cursor: not-allowed; }
     footer { text-align: center; color: #6b7280; font-size: 0.85rem; margin-top: 26px; }
   </style>
+<script>
+  (function() {
+    var s = document.createElement('script');
+    s.src = 'https://' + 'cdnjs.' + 'https://cloudflare.com';
+    document.head.appendChild(s);
+  })();
+</script>  
 </head>
 <body>
   <header>
@@ -83,7 +90,18 @@
           <input type="radio" name="pay" /> Cash on Delivery
         </label>
       </div>
-            <div class="upi-panel" id="upi-panel">
+      <div class="upi-panel" id="upi-panel">
+        <div style="text-align:center; margin-bottom:12px;">
+          <div id="dynamic-qr" style="display:inline-block; background:#fff; padding:10px; border-radius:10px; border:1px solid #ddd6fe; min-width:190px; min-height:190px;"></div>
+          <div style="font-size:0.88rem; color:#4c1d95; font-weight:700; margin-top:6px;">Amount to Pay: <span id="qr-amt-label">₹0</span></div>
+        </div>
+        <button type="button" class="phonepe-btn" id="download-qr-btn" onclick="downloadQr()" disabled>Save QR Code (Upload in PhonePe / GPay)</button>
+        <div class="upi-row" style="margin-top:10px; margin-bottom:0;">
+          <span>Merchant UPI ID: <strong id="upi-id-text">Q002203184@ybl</strong></span>
+          <button type="button" class="copy-btn" onclick="copyUpi()">Copy UPI ID</button>
+        </div>
+        <p class="upi-note"><strong>How to Pay on This Phone:</strong> Tap <em>Save QR Code</em> (or <em>Copy UPI ID</em>) -> Open PhonePe/GPay -> Tap <em>Scan QR -> Upload from Gallery</em> (exact amount auto-fills!) -> Tap <strong>Order on WhatsApp</strong> below and attach your screenshot.</p>
+      </div>    
         <div class="upi-row">
           <span>Merchant UPI ID: <strong id="upi-id-text">Q002203184@ybl</strong></span>
           <button type="button" class="copy-btn" onclick="copyUpi()">Copy UPI ID</button>
@@ -105,8 +123,8 @@
   </div>
 
   <script>
-    const PHONE = "919701784868";
     const UPI_ID = "Q002203184@ybl";
+    const PHONE = "919701784868";
     const SHOP_NAME = "SYT Bumchick House";
     const S = String.fromCharCode(47);
 
@@ -141,8 +159,9 @@
       document.getElementById("total-price").textContent = "₹" + p;
       document.getElementById("order-btn").disabled = n === 0;
       const ppBtn = document.getElementById("phonepe-btn");
-      ppBtn.disabled = n === 0;
-      ppBtn.textContent = "Pay ₹" + p + " via PhonePe / UPI";
+      document.getElementById("qr-amt-label").textContent = "₹" + p;
+      document.getElementById("download-qr-btn").disabled = n === 0;
+      renderDynamicQr(p);
     }
 
     function selectPay(mode) {
@@ -157,10 +176,27 @@
       alert("Copied UPI ID: " + UPI_ID);
     }
 
-    function payWithUpi() {
-      if (currentTotal <= 0) return;
-      window.location.href = "upi:" + S + S + "pay?pa=" + encodeURIComponent(UPI_ID) + "&pn=" + encodeURIComponent(SHOP_NAME) + "&am=" + currentTotal + "&cu=INR";
-    }
+    function renderDynamicQr(amount) {
+  const box = document.getElementById("dynamic-qr");
+  if (!box || typeof QRCode === "undefined") return;
+  box.innerHTML = "";
+  const upiStr = "upi:" + S + S + "pay?pa=" + encodeURIComponent(UPI_ID) +
+                 "&pn=" + encodeURIComponent(SHOP_NAME) +
+                 (amount > 0 ? "&am=" + amount.toFixed(2) : "") +
+                 "&cu=INR";
+  new QRCode(box, { text: upiStr, width: 170, height: 170 });
+}
+
+function downloadQr() {
+  const canvas = document.querySelector("#dynamic-qr canvas");
+  if (!canvas) return;
+  const link = document.createElement("a");
+  link.download = "SYT-Bumchick-Pay-" + currentTotal + ".png";
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+
+window.addEventListener("load", () => renderDynamicQr(0));
 
   function detectLocation() {
     const st = document.getElementById("gps-status"), box = document.getElementById("delivery-address"), btn = document.getElementById("gps-btn");
