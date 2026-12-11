@@ -149,6 +149,7 @@
   </div>
 
   <script>
+      <script>
     const UPI_ID = "Q002203184@ybl";
     const PHONE = "919701784868";
     const SHOP_NAME = "SYT Bumchick House";
@@ -166,6 +167,7 @@
     const cart = {};
     let mapLink = "";
     let payMethod = "UPI";
+    let deliveryMode = "NOW";
     let currentTotal = 0;
 
     items.forEach(i => {
@@ -174,6 +176,22 @@
       el.innerHTML = '<img src="' + i.img + '" alt="' + i.name + '" onerror="this.src=\'https:' + S + S + 'placehold.co' + S + '600x400' + S + 'd9381e' + S + 'ffffff?text=' + encodeURIComponent(i.name) + '\'"><div class="card-body"><div><div class="item-header"><span class="item-name">' + i.name + '</span><span class="item-price">₹' + i.price + '</span></div><div class="item-unit">' + i.unit + '</div></div><div class="controls"><span style="font-size:0.85rem;color:#4b5563;">Quantity</span><div class="qty-box"><button class="qty-btn" onclick="qty(\'' + i.id + '\',-1)">−</button><span class="qty-val" id="q-' + i.id + '">0</span><button class="qty-btn" onclick="qty(\'' + i.id + '\',1)">+</button></div></div></div>';
       document.getElementById(i.cat === "fish" ? "fish-menu" : "chicken-menu").appendChild(el);
     });
+
+    function checkMinOrder() {
+      let fishTotal = 0, chickenTotal = 0;
+      items.forEach(i => {
+        const c = cart[i.id] || 0;
+        if (i.cat === "fish") fishTotal += c * i.price;
+        if (i.cat === "chicken") chickenTotal += c * i.price;
+      });
+      if (fishTotal > 0 && fishTotal < 200) {
+        return "Minimum order for Fish items is ₹200 (current Fish total: ₹" + fishTotal + "). Please add ₹" + (200 - fishTotal) + " more of Fish items.";
+      }
+      if (chickenTotal > 0 && chickenTotal < 120) {
+        return "Minimum order for Chicken items is ₹120 (current Chicken total: ₹" + chickenTotal + "). Please add ₹" + (120 - chickenTotal) + " more of Chicken items.";
+      }
+      return "";
+    }
 
     function qty(id, d) {
       cart[id] = Math.max(0, (cart[id] || 0) + d);
@@ -184,27 +202,21 @@
       document.getElementById("total-items").textContent = n + (n === 1 ? " item" : " items");
       document.getElementById("total-price").textContent = "₹" + p;
       document.getElementById("order-btn").disabled = n === 0;
-      const ppBtn = document.getElementById("phonepe-btn");
-      document.getElementById("qr-amt-label").textContent = "₹" + p;
-      document.getElementById("download-qr-btn").disabled = n === 0;
+      const qrLabel = document.getElementById("qr-amt-label");
+      if (qrLabel) qrLabel.textContent = "₹" + p;
+      const qrNote = document.getElementById("qr-amt-note");
+      if (qrNote) qrNote.textContent = p;
+      const dlBtn = document.getElementById("download-qr-btn");
+      if (dlBtn) dlBtn.disabled = n === 0;
       renderDynamicQr(p);
     }
 
     function selectPay(mode) {
       payMethod = mode;
-            document.getElementById("opt-upi").classList.toggle("active", mode === "UPI");
-      document.getElementById("opt-cod").classList.toggle("active", mode === "COD");
-      document.getElementById("upi-panel").style.display = mode === "UPI" ? "block" : "none";
-    }
-
-        function selectPay(mode) {
-      payMethod = mode;
       document.getElementById("opt-upi").classList.toggle("active", mode === "UPI");
       document.getElementById("opt-cod").classList.toggle("active", mode === "COD");
       document.getElementById("upi-panel").style.display = mode === "UPI" ? "block" : "none";
     }
-
-    let deliveryMode = "NOW";
 
     const todayStr = new Date().toISOString().split("T")[0];
     const dateInput = document.getElementById("prebook-date");
@@ -215,18 +227,22 @@
 
     function selectTime(mode) {
       deliveryMode = mode;
-      document.getElementById("opt-now").classList.toggle("active", mode === "NOW");
-      document.getElementById("opt-pre").classList.toggle("active", mode === "PRE");
-      document.getElementById("now-note").style.display = mode === "NOW" ? "block" : "none";
-      document.getElementById("prebook-panel").style.display = mode === "PRE" ? "block" : "none";
+      const optNow = document.getElementById("opt-now");
+      const optPre = document.getElementById("opt-pre");
+      const nowNote = document.getElementById("now-note");
+      const prePanel = document.getElementById("prebook-panel");
+      if (optNow) optNow.classList.toggle("active", mode === "NOW");
+      if (optPre) optPre.classList.toggle("active", mode === "PRE");
+      if (nowNote) nowNote.style.display = mode === "NOW" ? "block" : "none";
+      if (prePanel) prePanel.style.display = mode === "PRE" ? "block" : "none";
     }
-    
+
     function copyUpi() {
       navigator.clipboard.writeText(UPI_ID);
       alert("Copied UPI ID: " + UPI_ID);
     }
 
-        function renderDynamicQr(amount) {
+    function renderDynamicQr(amount) {
       const box = document.getElementById("dynamic-qr");
       if (!box) return;
       if (typeof QRCode === "undefined") {
@@ -241,7 +257,9 @@
       new QRCode(box, { text: upiStr, width: 170, height: 170 });
     }
 
-  function downloadQr() {
+    function downloadQr() {
+      const minErr = checkMinOrder();
+      if (minErr) { alert(minErr); return; }
       const srcEl = document.querySelector("#dynamic-qr canvas") || document.querySelector("#dynamic-qr img");
       if (!srcEl) {
         alert("QR is still loading, please wait a second and tap again.");
@@ -265,48 +283,51 @@
       link.click();
       document.body.removeChild(link);
     }
-  function detectLocation() {
-    const st = document.getElementById("gps-status"), box = document.getElementById("delivery-address"), btn = document.getElementById("gps-btn");
-    if (!navigator.geolocation) { st.textContent = "GPS not supported. Type your address manually."; return; }
-    btn.disabled = true; btn.textContent = "Locking GPS..."; st.textContent = "Getting exact GPS pin (please wait a few seconds)...";
 
-    let bestPos = null;
-    let finished = false;
+    renderDynamicQr(0);
 
-    const finish = async (pos) => {
-      if (finished) return;
-      finished = true;
-      navigator.geolocation.clearWatch(watchId);
+    function detectLocation() {
+      const st = document.getElementById("gps-status"), box = document.getElementById("delivery-address"), btn = document.getElementById("gps-btn");
+      if (!navigator.geolocation) { st.textContent = "GPS not supported. Type your address manually."; return; }
+      btn.disabled = true; btn.textContent = "Locking GPS..."; st.textContent = "Getting exact GPS pin (please wait a few seconds)...";
 
-      const lat = pos.coords.latitude.toFixed(6), lng = pos.coords.longitude.toFixed(6);
-      const acc = Math.round(pos.coords.accuracy);
-      mapLink = "https:" + S + S + "www." + "google.com" + S + "maps" + S + "dir" + S + "?api=1&destination=" + lat + "," + lng;
+      let bestPos = null;
+      let finished = false;
 
-      try {
-        const res = await fetch("https:" + S + S + "nominatim.openstreetmap.org" + S + "reverse?format=json&lat=" + lat + "&lon=" + lng);
-        const data = await res.json();
-        box.value = (data && data.display_name) ? data.display_name : ("GPS: " + lat + ", " + lng);
-      } catch (e) { box.value = "GPS: " + lat + ", " + lng; }
-
-      st.textContent = acc <= 100
-        ? "✓ Exact location captured (within " + acc + "m)! Add Flat/House No. above."
-        : "⚠️ Approximate location (~" + acc + "m off — turn ON phone Location/GPS or type landmark).";
-      btn.disabled = false; btn.textContent = "📍 Update Location";
-    };
-
-    const watchId = navigator.geolocation.watchPosition(pos => {
-      if (!bestPos || pos.coords.accuracy < bestPos.coords.accuracy) bestPos = pos;
-      if (pos.coords.accuracy <= 40) finish(pos);
-    }, () => {
-      if (!finished) {
+      const finish = async (pos) => {
+        if (finished) return;
         finished = true;
-        st.textContent = "Location blocked or unavailable. Please type your address manually.";
-        btn.disabled = false; btn.textContent = "📍 Use My Current Location";
-      }
-    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+        navigator.geolocation.clearWatch(watchId);
 
-    setTimeout(() => { if (bestPos && !finished) finish(bestPos); }, 6000);
-  }
+        const lat = pos.coords.latitude.toFixed(6), lng = pos.coords.longitude.toFixed(6);
+        const acc = Math.round(pos.coords.accuracy);
+        mapLink = "https:" + S + S + "www." + "google.com" + S + "maps" + S + "dir" + S + "?api=1&destination=" + lat + "," + lng;
+
+        try {
+          const res = await fetch("https:" + S + S + "nominatim.openstreetmap.org" + S + "reverse?format=json&lat=" + lat + "&lon=" + lng);
+          const data = await res.json();
+          box.value = (data && data.display_name) ? data.display_name : ("GPS: " + lat + ", " + lng);
+        } catch (e) { box.value = "GPS: " + lat + ", " + lng; }
+
+        st.textContent = acc <= 100
+          ? "✓ Exact location captured (within " + acc + "m)! Add Flat/House No. above."
+          : "⚠️ Approximate location (~" + acc + "m off — turn ON phone Location/GPS or type landmark).";
+        btn.disabled = false; btn.textContent = "📍 Update Location";
+      };
+
+      const watchId = navigator.geolocation.watchPosition(pos => {
+        if (!bestPos || pos.coords.accuracy < bestPos.coords.accuracy) bestPos = pos;
+        if (pos.coords.accuracy <= 40) finish(pos);
+      }, () => {
+        if (!finished) {
+          finished = true;
+          st.textContent = "Location blocked or unavailable. Please type your address manually.";
+          btn.disabled = false; btn.textContent = "📍 Use My Current Location";
+        }
+      }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+
+      setTimeout(() => { if (bestPos && !finished) finish(bestPos); }, 6000);
+    }
 
     function sendWhatsAppOrder() {
       const minErr = checkMinOrder();
@@ -317,8 +338,10 @@
 
       let timeText = "Deliver Now (Approx. 30 mins)";
       if (deliveryMode === "PRE") {
-        const rawDate = document.getElementById("prebook-date").value;
-        const rawTime = document.getElementById("prebook-time").value;
+        const dateEl = document.getElementById("prebook-date");
+        const timeEl = document.getElementById("prebook-time");
+        const rawDate = dateEl ? dateEl.value : "";
+        const rawTime = timeEl ? timeEl.value : "";
         if (!rawDate || !rawTime) {
           alert("Please select both a delivery date and time for pre-booking.");
           return;
@@ -331,23 +354,6 @@
       }
 
       let lines = ["Hello! I would like to place an order:", ""], total = 0;
-      items.forEach(i => { const c = cart[i.id] || 0; if (c > 0) { total += c * i.price; lines.push("• " + i.name + " (" + i.unit + ") x " + c + " = ₹" + (c * i.price)); } });
-      lines.push("", "*Total Amount: ₹" + total + "*");
-      if (payMethod === "UPI") {
-        lines.push("*Payment Method:* PhonePe / UPI (Online Paid)");
-        lines.push("📸 *IMPORTANT:* Please attach your payment receipt screenshot here before sending!");
-      } else {
-        lines.push("*Payment Method:* Cash on Delivery");
-      }
-      lines.push("*Delivery Time:* " + timeText);
-      lines.push("*Delivery Address:* " + (addr || "See Map Pin"));
-      if (mapLink) lines.push("*Google Maps Pin:* " + mapLink);
-
-      if (payMethod === "UPI") {
-        alert("Reminder: Once WhatsApp opens, please tap the attachment (📎) icon and attach your payment receipt screenshot!");
-      }
-      window.location.href = "https:" + S + S + "wa.me" + S + PHONE + "?text=" + encodeURIComponent(lines.join("\n"));
-    }
   </script>
 </body>
 </html>
